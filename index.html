@@ -73,31 +73,41 @@ button,select{font:inherit}
 </header>
 
 <style>
-.formsec{display:none;background:var(--card);border-bottom:1px solid var(--line)}
-.formsec.on{display:block}
-.fhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 0 12px}
-.fhead h2{font-size:22px}.fhead p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.formsec{display:none;position:fixed;z-index:40;top:16px;right:16px;bottom:16px;width:min(560px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px #0b10204d,0 2px 8px #0b10201f;flex-direction:column;overflow:hidden;animation:fin .25s ease}
+.formsec.on{display:flex}.formsec.big{width:min(980px,calc(100vw - 32px))}
+@keyframes fin{from{transform:translateX(24px);opacity:0}}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 12px 12px 18px;background:var(--blue);color:#fff}
+.fhead h2{font-size:17px}.fhead p{margin:2px 0 0;font-size:12.5px;opacity:.85}
+.ib{min-width:40px;min-height:40px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff1a;color:#fff;cursor:pointer;font-size:16px;display:inline-grid;place-items:center}
+.ib:hover{background:#ffffff33}.ib:focus-visible{outline:3px solid var(--yel)}
+.fhead .acts{gap:6px;flex-wrap:nowrap}
 .b-line{background:transparent;color:var(--ink);border-color:var(--line)}.b-line:hover{background:var(--soft)}
 .b-blue{background:var(--blue);color:#fff}.b-blue:hover{filter:brightness(1.1)}
-.fnote{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px;max-width:none}
-.frame{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin-bottom:24px}
-.frame iframe{display:block;width:100%;height:min(80vh,900px);border:0}
+.frame{flex:1;background:#fff;position:relative}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fnote{font-size:13px;border-top:1px solid var(--line);padding:8px 14px;background:var(--soft)}
+.fnote summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:center}
+.fnote p{margin:6px 0}.fnote .acts{gap:8px;margin:6px 0 4px}.fnote .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.fab{position:fixed;right:18px;bottom:18px;z-index:39;box-shadow:0 10px 28px #0b102040}
+.formsec.on~.fab{display:none}
+@media(max-width:600px){.formsec{inset:0;width:100%;border-radius:0;border:0}.formsec.big{width:100%}#fBig{display:none}}
 </style>
-<section class="formsec" id="formsec" aria-label="Formulir lapor kegiatan">
- <div class="wrap">
-  <div class="fhead">
-   <div><h2>Formulir Lapor Kegiatan</h2><p>Isi langsung di sini. Setelah mengirim, tekan “Muat ulang data” agar rekap ikut diperbarui.</p></div>
-   <div class="acts">
-    <button class="btn b-yel" id="formPop" type="button">Buka formulir di jendela samping ↗</button>
-    <a class="btn b-line" id="formTab" href="#" target="_blank" rel="noopener">Tab baru ↗</a>
-    <button class="btn b-blue" id="reload" type="button">↻ Muat ulang data</button>
-    <button class="btn b-line" id="closeForm" type="button">Tutup</button>
-   </div>
+<section class="formsec" id="formsec" role="dialog" aria-label="Formulir lapor kegiatan">
+ <div class="fhead">
+  <div><h2>Formulir Lapor Kegiatan</h2><p>Isi di sini, halaman rekap tetap terbuka di belakang.</p></div>
+  <div class="acts">
+   <button class="ib" id="reload" type="button" title="Muat ulang data rekap" aria-label="Muat ulang data rekap">↻</button>
+   <button class="ib" id="fBig" type="button" title="Perbesar / perkecil" aria-label="Perbesar atau perkecil formulir">⤢</button>
+   <button class="ib" id="closeForm" type="button" title="Tutup (Esc)" aria-label="Tutup formulir">✕</button>
   </div>
-  <p class="fnote" id="fnote">Formulir tidak tampil dan muncul “docs.google.com refused to connect”? Formulir yang memiliki pertanyaan <strong>unggah file</strong> mewajibkan login Google, dan Google melarang halaman login tampil di dalam halaman lain. Gunakan tombol <strong>Buka formulir di jendela samping</strong>: formulir terbuka di jendela kecil di samping halaman ini, dan rekap diperbarui otomatis setelah jendela ditutup.</p>
-  <div class="frame"><iframe id="gform" title="Google Form Lapor Kegiatan" loading="lazy">Memuat…</iframe></div>
  </div>
+ <div class="frame"><iframe id="gform" title="Google Form Lapor Kegiatan" allow="clipboard-write">Memuat…</iframe></div>
+ <details class="fnote" id="fnote"><summary>Formulir tidak tampil?</summary>
+  <p>Jika muncul “docs.google.com refused to connect”, Google sedang meminta login (formulir dengan unggah file mewajibkan akun Google). Buka formulir di jendela samping: rekap akan dimuat ulang otomatis setelah jendela ditutup.</p>
+  <div class="acts"><button class="btn b-yel" id="formPop" type="button">Buka di jendela samping ↗</button><a class="btn b-line" id="formTab" href="#" target="_blank" rel="noopener">Tab baru ↗</a></div>
+ </details>
 </section>
+<button class="btn b-yel fab" id="fab" type="button">✎ Lapor kegiatan</button>
 
 <style>
 main{padding:36px 0 56px}
@@ -218,11 +228,12 @@ footer a{color:var(--yel)}
 {
 /* ===== KONFIGURASI ===== */
 const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vTLik-xJW5mpdwSCiEV3R3BZz2OvtLN4Z18_d9o5iFd5eAbsZCmTuoXowRB4yRaRQTZw62UrMDtt0Ju/pub?gid=766290156&single=true&output=csv';
-const FORM_URL='https://forms.gle/mRSeBQU64hBaAowQ9';
-/* Jika form tidak tampil di dalam halaman, ganti dengan link embed dari Google Form
-   (Kirim → ikon <> → salin src), contoh:
-   'https://docs.google.com/forms/d/e/XXXX/viewform?embedded=true' */
-const FORM_EMBED='';
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSfz8WV2VHZPtXoL38W_OMhxIY-_iZEvvdmV3kziCBtmoq5ksQ/viewform';
+/* PENTING agar formulir tampil di panel mengambang: isi dengan link panjang Google Form
+   (Kirim → ikon <> → salin isi src="..."), contoh:
+   'https://docs.google.com/forms/d/e/1FAIpQLS.../viewform?embedded=true'
+   Link pendek forms.gle tidak bisa ditampilkan di dalam halaman. */
+const FORM_EMBED='https://docs.google.com/forms/d/e/1FAIpQLSfz8WV2VHZPtXoL38W_OMhxIY-_iZEvvdmV3kziCBtmoq5ksQ/viewform?embedded=true';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -365,7 +376,12 @@ $('tbl').addEventListener('click',e=>{const b=e.target.closest('th button');if(!
 function embedUrl(u){return /docs\.google\.com\/forms\//.test(u)?u.split('?')[0].replace(/\/(viewform|formResponse)?$/,'/viewform')+'?embedded=true':u}
 function openForm(){const s=$('formsec');s.classList.add('on');
  const f=$('gform');if(!f.src)f.src=embedUrl(FORM_EMBED||FORM_URL);
- s.scrollIntoView({behavior:'smooth',block:'start'})}
+ if(!FORM_EMBED)$('fnote').open=true;
+ $('closeForm').focus()}
+function closeForm(){$('formsec').classList.remove('on');$('fab').focus()}
+$('fab').addEventListener('click',openForm);
+$('fBig').addEventListener('click',()=>$('formsec').classList.toggle('big'));
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('formsec').classList.contains('on')&&!$('lb').classList.contains('on'))closeForm()});
 let popT=null;
 function popForm(){const w=Math.min(620,screen.availWidth),h=screen.availHeight-60;
  const p=window.open(FORM_EMBED?FORM_EMBED.split('?')[0]:FORM_URL,'laporKegiatanFisika',`popup=yes,width=${w},height=${h},left=${screen.availWidth-w},top=0`);
@@ -375,7 +391,7 @@ function popForm(){const w=Math.min(620,screen.availWidth),h=screen.availHeight-
 $('formTab').href=FORM_EMBED?FORM_EMBED.split('?')[0]:FORM_URL;
 $('openForm').addEventListener('click',openForm);
 $('formPop').addEventListener('click',popForm);
-$('closeForm').addEventListener('click',()=>$('formsec').classList.remove('on'));
+$('closeForm').addEventListener('click',closeForm);
 $('reload').addEventListener('click',load);
 $('fil').addEventListener('submit',e=>{e.preventDefault();apply()});
 $('reset').addEventListener('click',()=>{['fTA','fSem','fJen','fKel'].forEach(i=>$(i).value='');$('res').classList.remove('on');$('empty').style.display='block';$('q').value=''});
