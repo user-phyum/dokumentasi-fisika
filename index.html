@@ -79,6 +79,7 @@ button,select{font:inherit}
 .fhead h2{font-size:22px}.fhead p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .b-line{background:transparent;color:var(--ink);border-color:var(--line)}.b-line:hover{background:var(--soft)}
 .b-blue{background:var(--blue);color:#fff}.b-blue:hover{filter:brightness(1.1)}
+.fnote{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px;max-width:none}
 .frame{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin-bottom:24px}
 .frame iframe{display:block;width:100%;height:min(80vh,900px);border:0}
 </style>
@@ -87,11 +88,13 @@ button,select{font:inherit}
   <div class="fhead">
    <div><h2>Formulir Lapor Kegiatan</h2><p>Isi langsung di sini. Setelah mengirim, tekan “Muat ulang data” agar rekap ikut diperbarui.</p></div>
    <div class="acts">
-    <a class="btn b-line" id="formTab" href="#" target="_blank" rel="noopener">Buka di tab baru ↗</a>
+    <button class="btn b-yel" id="formPop" type="button">Buka formulir di jendela samping ↗</button>
+    <a class="btn b-line" id="formTab" href="#" target="_blank" rel="noopener">Tab baru ↗</a>
     <button class="btn b-blue" id="reload" type="button">↻ Muat ulang data</button>
     <button class="btn b-line" id="closeForm" type="button">Tutup</button>
    </div>
   </div>
+  <p class="fnote" id="fnote">Formulir tidak tampil dan muncul “docs.google.com refused to connect”? Formulir yang memiliki pertanyaan <strong>unggah file</strong> mewajibkan login Google, dan Google melarang halaman login tampil di dalam halaman lain. Gunakan tombol <strong>Buka formulir di jendela samping</strong>: formulir terbuka di jendela kecil di samping halaman ini, dan rekap diperbarui otomatis setelah jendela ditutup.</p>
   <div class="frame"><iframe id="gform" title="Google Form Lapor Kegiatan" loading="lazy">Memuat…</iframe></div>
  </div>
 </section>
@@ -100,7 +103,8 @@ button,select{font:inherit}
 main{padding:36px 0 56px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 .panel h2{font-size:24px}.panel>p{color:var(--mute);margin:6px 0 18px;font-size:15px}
-.fil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:end}
+.fil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:14px;align-items:end}
+@media(max-width:1060px){.fil{grid-template-columns:1fr 1fr}.fil .acts{grid-column:1/-1}}
 .fil label{display:grid;gap:6px;font-size:14px;font-weight:600}
 select{min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .fil .acts{flex-wrap:nowrap}
@@ -118,6 +122,7 @@ select{min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border
    <label>Tahun Ajaran<select id="fTA"><option value="">Semua tahun ajaran</option></select></label>
    <label>Semester<select id="fSem"><option value="">Semua semester</option></select></label>
    <label>Jenis Kegiatan<select id="fJen"><option value="">Semua jenis</option></select></label>
+   <label>Kelas<select id="fKel"><option value="">Semua kelas</option></select></label>
    <div class="acts"><button class="btn b-blue" type="submit" id="apply" disabled>Terapkan</button><button class="btn b-line" type="button" id="reset">Reset</button></div>
   </form>
   <div class="err" id="err"></div>
@@ -135,8 +140,8 @@ select{min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border
 .kpi b.sm{font-size:19px;line-height:1.3}
 .kpi small{color:var(--mute);font-size:13px}
 @media(max-width:820px){.kpi{grid-template-columns:1fr 1fr}}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-@media(max-width:860px){.two{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+@media(max-width:400px){.two{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .card h3{font-size:18px;margin-bottom:14px}
 .hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:8px 0}
@@ -157,6 +162,7 @@ select{min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border
   <div class="two">
    <div class="card"><h3>Kegiatan per jenis</h3><div id="cJen"></div></div>
    <div class="card"><h3 id="cTitle2">Sebaran per semester</h3><div id="cSem"></div></div>
+   <div class="card"><h3>Sebaran per kelas</h3><div id="cKel"></div></div>
   </div>
   <div class="card"><h3>Jumlah kegiatan per bulan</h3><div id="cMon"></div></div>
 
@@ -166,6 +172,20 @@ select{min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 .gal span{position:absolute;inset:auto 0 0 0;padding:6px 8px;font-size:12px;background:linear-gradient(transparent,#000b);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gal .fb{display:grid;place-items:center;height:100%;padding:10px;text-align:center;font-size:13px;color:var(--blue2);font-weight:600}
+.gal a{cursor:zoom-in}.gal iframe{width:100%;height:100%;border:0;pointer-events:none;background:#fff}
+.gal .tag{position:absolute;top:6px;left:6px;background:var(--yel);color:#1a2440;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.lb{position:fixed;inset:0;background:#0b1020e6;z-index:50;display:none;flex-direction:column;padding:max(2vw,10px)}
+.lb.on{display:flex}
+.lbh{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#fff;padding-bottom:10px;flex-wrap:wrap}
+.lbh b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.lbh .btn{background:#ffffff1f;color:#fff;border-color:#ffffff40}
+.lbb{flex:1;border-radius:12px;overflow:hidden;background:#000;display:grid;place-items:center}
+.lbb iframe{width:100%;height:100%;border:0;background:#fff}.lbb img{max-width:100%;max-height:100%;object-fit:contain}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:32px;white-space:nowrap}
+th button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+th button::after{content:"↕";opacity:.4;font-size:12px}
+th[aria-sort=ascending] button::after{content:"▲";opacity:1}th[aria-sort=descending] button::after{content:"▼";opacity:1}
+th{position:sticky;top:0;background:var(--card);z-index:1}
 .more{margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -188,6 +208,10 @@ footer{background:var(--blue);color:#ffffffd0;font-size:14px;padding:22px 0}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--yel)}
 </style>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Pratinjau dokumentasi">
+ <div class="lbh"><b id="lbT"></b><div class="acts"><button class="btn" type="button" id="lbP">‹ Sebelumnya</button><button class="btn" type="button" id="lbN">Berikutnya ›</button><a class="btn" id="lbO" target="_blank" rel="noopener">Buka asli ↗</a><button class="btn" type="button" id="lbX">Tutup ✕</button></div></div>
+ <div class="lbb" id="lbB"></div>
+</div>
 <footer><div class="wrap"><span>© <span id="yr"></span> Departemen Fisika FMIPA Universitas Negeri Malang</span><span>Data: Sistem Lapor Kegiatan (Google Form &amp; Spreadsheet)</span></div></footer>
 
 <script>
@@ -221,12 +245,13 @@ function mapCols(h){const L=h.map(x=>x.toLowerCase().trim());const c={};
  c.ta=findCol(L,[/tahun ajar|tahun akad|^tahun/]);
  c.sem=findCol(L,[/semester/]);
  c.jen=findCol(L,[/jenis/,/kategori/]);
- const used=[c.ts,c.ta,c.sem,c.jen];
+ c.kel=findCol(L,[/^kelas|kelas$|offering|rombel/,/kelas/],[c.ts,c.ta,c.sem,c.jen]);
+ const used=[c.ts,c.ta,c.sem,c.jen,c.kel];
  c.keg=findCol(L,[/nama kegiatan|judul kegiatan|judul/,/kegiatan/],used);
  c.tgl=findCol(L,[/tanggal/,/waktu pelaksanaan|pelaksanaan/],used);
  c.tmp=findCol(L,[/tempat|lokasi/],used);
  c.pel=findCol(L,[/nama (pelapor|dosen|pengisi)|pelapor|pengisi|penanggung|^nama/],[...used,c.keg]);
- c.dok=[];L.forEach((x,i)=>{if(/dokumentasi|foto|bukti|lampiran|link|tautan|unggah|upload/.test(x)&&![c.keg,c.ta,c.sem,c.jen].includes(i))c.dok.push(i)});
+ c.dok=[];L.forEach((x,i)=>{if(/dokumentasi|foto|bukti|lampiran|link|tautan|unggah|upload/.test(x)&&![c.keg,c.ta,c.sem,c.jen,c.kel].includes(i))c.dok.push(i)});
  return c}
 
 function parseDate(s){s=(s||'').trim();if(!s)return null;
@@ -236,7 +261,13 @@ function parseDate(s){s=(s||'').trim();if(!s)return null;
 const splitJen=s=>(s||'').split(/,\s+|;\s*/).map(x=>x.trim()).filter(Boolean);
 const g=(r,i)=>i>-1?(r[i]||'').trim():'';
 function links(r){const a=[];col.dok.forEach(i=>(g(r,i).match(/https?:\/\/[^\s,]+/g)||[]).forEach(u=>a.push(u)));return a}
-function driveId(u){const m=u.match(/[?&]id=([\w-]{20,})|\/d\/([\w-]{20,})/);return m?(m[1]||m[2]):null}
+function driveId(u){const m=u.match(/[?&]id=([\w-]{20,})|\/d\/([\w-]{20,})|\/folders\/([\w-]{20,})/);return m?(m[1]||m[2]||m[3]):null}
+const isFolder=u=>/\/folders\/|embeddedfolderview/.test(u);
+const isImgUrl=u=>/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u);
+const kels=r=>splitJen(g(r,col.kel));
+/* urutan sumber pratinjau untuk file Google Drive */
+const thumbs=id=>[`https://drive.google.com/thumbnail?id=${id}&sz=w640`,`https://lh3.googleusercontent.com/d/${id}=w640`,`https://drive.google.com/uc?export=view&id=${id}`];
+function viewUrl(u){const id=driveId(u);if(!id)return null;return isFolder(u)?`https://drive.google.com/embeddedfolderview?id=${id}#grid`:`https://drive.google.com/file/d/${id}/preview`}
 
 function fill(sel,vals){const s=$(sel);const first=s.options[0].outerHTML;
  s.innerHTML=first+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}
@@ -251,7 +282,8 @@ async function load(){
   const now=new Date();$('loadInfo').textContent='Diperbarui '+now.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
   fill('fTA',uniq(rows.map(r=>g(r,col.ta))));fill('fSem',uniq(rows.map(r=>g(r,col.sem))));
   fill('fJen',uniq(rows.flatMap(r=>splitJen(g(r,col.jen)))));
-  const miss=[['Tahun Ajaran',col.ta],['Semester',col.sem],['Jenis',col.jen]].filter(x=>x[1]<0).map(x=>x[0]);
+  fill('fKel',uniq(rows.flatMap(kels)));
+  const miss=[['Tahun Ajaran',col.ta],['Semester',col.sem],['Jenis',col.jen],['Kelas',col.kel]].filter(x=>x[1]<0).map(x=>x[0]);
   if(miss.length)showErr('Kolom '+miss.join(', ')+' tidak ditemukan di spreadsheet. Filter tersebut diabaikan.');
   $('apply').disabled=false;
   if($('res').classList.contains('on'))apply();
@@ -261,10 +293,11 @@ async function load(){
 function showErr(m){$('err').textContent=m;$('err').style.display='block'}
 
 function apply(){
- const ta=$('fTA').value,se=$('fSem').value,je=$('fJen').value;
- view=rows.filter(r=>(!ta||g(r,col.ta)===ta)&&(!se||g(r,col.sem)===se)&&(!je||splitJen(g(r,col.jen)).includes(je)));
+ const ta=$('fTA').value,se=$('fSem').value,je=$('fJen').value,ke=$('fKel').value;
+ view=rows.filter(r=>(!ta||g(r,col.ta)===ta)&&(!se||g(r,col.sem)===se)&&(!je||splitJen(g(r,col.jen)).includes(je))&&(!ke||kels(r).includes(ke)));
  $('empty').style.display='none';$('res').classList.add('on');
- $('chips').innerHTML='Filter: '+[ta||'Semua tahun ajaran',se||'Semua semester',je||'Semua jenis'].map(x=>`<span>${esc(x)}</span>`).join('');
+ hbars('cKel',count(view.flatMap(r=>{const k=kels(r);return k.length?k:['(tanpa kelas)']})));
+ $('chips').innerHTML='Filter: '+[ta||'Semua tahun ajaran',se||'Semua semester',je||'Semua jenis',ke||'Semua kelas'].map(x=>`<span>${esc(x)}</span>`).join('');
  const cJ=count(view.flatMap(r=>splitJen(g(r,col.jen))||[]));
  const withDok=view.filter(r=>links(r).length).length;
  const top=Object.entries(cJ).sort((a,b)=>b[1]-a[1])[0];
@@ -289,31 +322,63 @@ function months(){const o={};let nod=0;
  const mx=Math.max(...Object.values(o));const lab=k=>BLN[k%12]+' '+String(Math.floor(k/12)).slice(2);
  $('cMon').innerHTML=`<div class="cols">${full.map(k=>`<div title="${lab(k)}: ${o[k]||0}"><b>${o[k]||''}</b><i style="height:${(o[k]||0)/mx*85}%"></i></div>`).join('')}</div>
   <div class="clab">${full.map(k=>`<span>${lab(k)}</span>`).join('')}</div>${nod?`<p class="note">${nod} entri tanpa tanggal tidak dihitung.</p>`:''}`}
-let galN=24;
-function gallery(n){galN=n||24;const items=[];
- view.forEach(r=>links(r).forEach(u=>items.push({u,t:g(r,col.keg)||g(r,col.jen)||'Dokumentasi'})));
- if(!items.length){$('gal').innerHTML='<p class="note">Belum ada tautan dokumentasi pada data ini.</p>';$('galMore').innerHTML='';return}
- $('gal').innerHTML=items.slice(0,galN).map(x=>{const id=driveId(x.u);
-  return `<a href="${esc(x.u)}" target="_blank" rel="noopener" title="${esc(x.t)}">${id?`<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(x.t)}" src="https://drive.google.com/thumbnail?id=${esc(id)}&sz=w400">`:`<div class="fb">Buka tautan dokumentasi ↗</div>`}<span>${esc(x.t)}</span></a>`}).join('');
- $('gal').querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{im.outerHTML='<div class="fb">Buka file dokumentasi ↗</div>'}));
- $('galMore').innerHTML=items.length>galN?`<button class="btn b-line" type="button" id="gm">Tampilkan lebih banyak (${items.length-galN} lagi)</button>`:'';
+let galN=24,gItems=[],lbI=0;
+function tileMedia(x,i){const id=driveId(x.u);
+ if(id&&isFolder(x.u))return `<span class="tag">Folder</span><iframe loading="lazy" tabindex="-1" title="${esc(x.t)}" src="${esc(viewUrl(x.u))}"></iframe>`;
+ if(id)return `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(x.t)}" data-id="${esc(id)}" data-k="0" src="${esc(thumbs(id)[0])}">`;
+ if(isImgUrl(x.u))return `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(x.t)}" src="${esc(x.u)}">`;
+ return `<div class="fb">Tautan dokumentasi (bukan Google Drive) ↗</div>`}
+function gallery(n){galN=n||24;gItems=[];
+ view.forEach(r=>links(r).forEach(u=>gItems.push({u,t:g(r,col.keg)||g(r,col.jen)||'Dokumentasi'})));
+ if(!gItems.length){$('gal').innerHTML='<p class="note">Belum ada tautan dokumentasi pada data ini.</p>';$('galMore').innerHTML='';return}
+ $('gal').innerHTML=gItems.slice(0,galN).map((x,i)=>`<a href="${esc(x.u)}" data-i="${i}" target="_blank" rel="noopener" title="${esc(x.t)}">${tileMedia(x,i)}<span>${esc(x.t)}</span></a>`).join('');
+ $('gal').querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{
+  const id=im.dataset.id;if(!id){im.outerHTML='<div class="fb">Pratinjau tidak tersedia ↗</div>';return}
+  const k=+im.dataset.k+1,src=thumbs(id);
+  if(k<src.length){im.dataset.k=k;im.src=src[k]}
+  else im.outerHTML=`<iframe loading="lazy" tabindex="-1" title="Pratinjau" src="https://drive.google.com/file/d/${esc(id)}/preview"></iframe>`}));
+ $('galMore').innerHTML=gItems.length>galN?`<button class="btn b-line" type="button" id="gm">Tampilkan lebih banyak (${gItems.length-galN} lagi)</button>`:'';
  const gm=$('gm');if(gm)gm.addEventListener('click',()=>gallery(galN+24))}
-function table(){const q=$('q').value.trim().toLowerCase();
- const cs=[['Tanggal',col.tgl>-1?col.tgl:col.ts],['Kegiatan',col.keg],['Jenis',col.jen],['Tahun Ajaran',col.ta],['Semester',col.sem],['Tempat',col.tmp],['Pelapor',col.pel]].filter(x=>x[1]>-1);
- const list=view.filter(r=>!q||r.join(' ').toLowerCase().includes(q));
- $('tbl').innerHTML=`<thead><tr>${cs.map(c=>`<th>${c[0]}</th>`).join('')}<th>Dokumentasi</th></tr></thead><tbody>${
-  list.length?list.map(r=>`<tr>${cs.map(c=>`<td>${esc(g(r,c[1]))}</td>`).join('')}<td>${links(r).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">Lihat ${i+1}</a>`).join(' · ')}</td></tr>`).join('')
-  :`<tr><td colspan="${cs.length+1}">Tidak ada kegiatan yang cocok.</td></tr>`}</tbody>`}
+function lbShow(i){if(!gItems.length)return;lbI=(i+gItems.length)%gItems.length;const x=gItems[lbI],v=viewUrl(x.u);
+ $('lbT').textContent=`${lbI+1}/${gItems.length} · ${x.t}`;$('lbO').href=x.u;
+ $('lbB').innerHTML=v?`<iframe title="Pratinjau dokumentasi" allow="autoplay" src="${esc(v)}"></iframe>`:isImgUrl(x.u)?`<img alt="${esc(x.t)}" src="${esc(x.u)}">`:`<div class="fb" style="color:#fff">Tautan ini bukan file Google Drive, sehingga tidak bisa dipratinjau. Gunakan “Buka asli”.</div>`;
+ $('lb').classList.add('on');document.body.style.overflow='hidden'}
+function lbClose(){$('lb').classList.remove('on');$('lbB').innerHTML='';document.body.style.overflow=''}
+$('gal').addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(!a)return;e.preventDefault();lbShow(+a.dataset.i)});
+$('lbX').addEventListener('click',lbClose);$('lbP').addEventListener('click',()=>lbShow(lbI-1));$('lbN').addEventListener('click',()=>lbShow(lbI+1));
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key=='Escape')lbClose();if(e.key=='ArrowLeft')lbShow(lbI-1);if(e.key=='ArrowRight')lbShow(lbI+1)});
 
+let sortC=0,sortD=-1; // default: tanggal terbaru dulu
+function cols(){return[['Tanggal',col.tgl>-1?col.tgl:col.ts,'d'],['Kegiatan',col.keg],['Jenis',col.jen],['Kelas',col.kel],['Tahun Ajaran',col.ta],['Semester',col.sem],['Tempat',col.tmp],['Pelapor',col.pel],['Dokumentasi',-2,'n']].filter(x=>x[1]!==-1)}
+function sval(r,c){if(c[1]===-2)return links(r).length;const v=g(r,c[1]);if(c[2]=='d'){const d=parseDate(v)||parseDate(g(r,col.ts));return d?d.getTime():-Infinity}return v}
+function table(){const q=$('q').value.trim().toLowerCase(),cs=cols();if(sortC>=cs.length)sortC=0;
+ const list=view.filter(r=>!q||r.join(' ').toLowerCase().includes(q));const c=cs[sortC];
+ list.sort((a,b)=>{const x=sval(a,c),y=sval(b,c);
+  if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1; // sel kosong selalu di bawah
+  return (typeof x=='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true,sensitivity:'base'}))*sortD});
+ $('tbl').innerHTML=`<thead><tr>${cs.map((c,i)=>`<th ${i===sortC?`aria-sort="${sortD>0?'ascending':'descending'}"`:''}><button type="button" data-c="${i}" title="Urutkan berdasarkan ${c[0]}">${c[0]}</button></th>`).join('')}</tr></thead><tbody>${
+  list.length?list.map(r=>`<tr>${cs.map(c=>c[1]===-2?`<td>${links(r).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">Lihat ${i+1}</a>`).join(' · ')}</td>`:`<td>${esc(g(r,c[1]))}</td>`).join('')}</tr>`).join('')
+  :`<tr><td colspan="${cs.length}">Tidak ada kegiatan yang cocok.</td></tr>`}</tbody>`}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('th button');if(!b)return;const i=+b.dataset.c;
+ if(i===sortC)sortD=-sortD;else{sortC=i;sortD=cols()[i][2]?-1:1}table();const nb=$('tbl').querySelector(`th button[data-c="${i}"]`);if(nb)nb.focus()});
+
+function embedUrl(u){return /docs\.google\.com\/forms\//.test(u)?u.split('?')[0].replace(/\/(viewform|formResponse)?$/,'/viewform')+'?embedded=true':u}
 function openForm(){const s=$('formsec');s.classList.add('on');
- const f=$('gform');if(!f.src)f.src=FORM_EMBED||FORM_URL;
+ const f=$('gform');if(!f.src)f.src=embedUrl(FORM_EMBED||FORM_URL);
  s.scrollIntoView({behavior:'smooth',block:'start'})}
-$('formTab').href=FORM_URL;
+let popT=null;
+function popForm(){const w=Math.min(620,screen.availWidth),h=screen.availHeight-60;
+ const p=window.open(FORM_EMBED?FORM_EMBED.split('?')[0]:FORM_URL,'laporKegiatanFisika',`popup=yes,width=${w},height=${h},left=${screen.availWidth-w},top=0`);
+ if(!p){$('formTab').click();return}p.focus();clearInterval(popT);
+ $('loadInfo').textContent='Formulir terbuka di jendela samping…';
+ popT=setInterval(()=>{if(p.closed){clearInterval(popT);load()}},1000)}
+$('formTab').href=FORM_EMBED?FORM_EMBED.split('?')[0]:FORM_URL;
 $('openForm').addEventListener('click',openForm);
+$('formPop').addEventListener('click',popForm);
 $('closeForm').addEventListener('click',()=>$('formsec').classList.remove('on'));
 $('reload').addEventListener('click',load);
 $('fil').addEventListener('submit',e=>{e.preventDefault();apply()});
-$('reset').addEventListener('click',()=>{['fTA','fSem','fJen'].forEach(i=>$(i).value='');$('res').classList.remove('on');$('empty').style.display='block';$('q').value=''});
+$('reset').addEventListener('click',()=>{['fTA','fSem','fJen','fKel'].forEach(i=>$(i).value='');$('res').classList.remove('on');$('empty').style.display='block';$('q').value=''});
 $('q').addEventListener('input',table);
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
 load();
